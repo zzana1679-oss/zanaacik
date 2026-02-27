@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACI UoD Board | Tactical Tech 2026</title>
+    <style>
+        :root {
+            --gold: #FFD700;
+            --pink: #ff0080;
+            --cyan: #00d4ff;
+            --emerald: #2ecc71;
+            --uod-blue: #003366;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #000; color: white; overflow-x: hidden; }
+
+        section {
+            min-height: 100vh; width: 100%;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 30px 10px 80px; position: relative;
+            perspective: 1000px;
+        }
+
+        .container { width: 100%; max-width: 450px; position: relative; z-index: 2; }
+
+        /* نوسینی سەرەتا پریمیۆم (Tactical Gradient) */
+        .header-premium {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; padding: 15px; border-radius: 25px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4); margin-bottom: 30px;
+        }
+        .header-premium img { height: 45px; filter: drop-shadow(0 0 5px rgba(255,255,255,0.3)); }
+        .header-premium h1 { 
+            font-size: 17px; font-weight: 900; 
+            background: linear-gradient(90deg, #fff, var(--cyan), var(--pink));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            letter-spacing: 2px; text-transform: uppercase;
+            filter: drop-shadow(0 0 10px rgba(0,212,255,0.3));
+        }
+
+        /* کارتەکان بە ستایلی تەکتیکی */
+        .row { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; width: 100%; }
+        .card {
+            position: relative; width: calc(25% - 8px); aspect-ratio: 1 / 1;
+            border-radius: 15px; overflow: hidden; border: 2px solid rgba(255,255,255,0.3);
+            background: rgba(0,0,0,0.5); 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+        }
+        
+        .card:hover { 
+            transform: scale(1.1) translateY(-10px) rotateY(10deg); 
+            border-color: #fff;
+            box-shadow: 0 0 25px rgba(255,255,255,0.4);
+            z-index: 5;
+        }
+
+        .card img { width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: 0.5s; }
+        .card:hover img { opacity: 1; transform: scale(1.15); }
+
+        .overlay {
+            position: absolute; bottom: 0; width: 100%;
+            padding: 15px 1px 6px; text-align: center;
+            background: linear-gradient(to top, rgba(0,0,0,1) 0%, rgba(0,0,0,0.6) 70%, transparent 100%);
+        }
+        .name { font-weight: 800; font-size: 7.5px; display: block; line-height: 1; color: #fff; text-shadow: 0 1px 3px #000; }
+        .role { font-size: 5.5px; font-weight: 700; text-transform: uppercase; margin-top: 3px; display: block; letter-spacing: 0.5px; }
+
+        /* ستایلە ١٠ پەیجییەکان */
+        .s1, .s2 { background: radial-gradient(circle at top left, #00d4ff11, transparent), linear-gradient(180deg, #1e3a5f, #020818); }
+        .s1 .role, .s2 .role { color: var(--cyan); }
+
+        .s3, .s4 { background: #020818; background-image: 
+            linear-gradient(rgba(0,212,255,0.05) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0,212,255,0.05) 1px, transparent 1px);
+            background-size: 20px 20px; }
+        .s3 .card, .s4 .card { border-color: var(--cyan); box-shadow: 0 0 15px rgba(0,212,255,0.2); }
+        .s3 .role, .s4 .role { color: var(--cyan); }
+
+        .s5, .s6 { background: #0a0a0a; }
+        .s5::before, .s6::before { content: ""; position: absolute; top: 0; width: 100%; height: 5px; background: var(--gold); box-shadow: 0 0 20px var(--gold); }
+        .s5 .role, .s6 .role { color: var(--gold); }
+        .s5 .card, .s6 .card { border-color: var(--gold); }
+
+        .s7, .s8 { background: #00120b; background-image: repeating-linear-gradient(0deg, rgba(46,204,113,0.03) 0, rgba(46,204,113,0.03) 1px, transparent 1px, transparent 4px); }
+        .s7 .role, .s8 .role { color: var(--emerald); }
+        .s7 .card, .s8 .card { border-color: var(--emerald); }
+
+        .s9, .s10 { background: #0d0000; background-image: radial-gradient(circle at 50% 50%, #300, #000); }
+        .s9 .role, .s10 .role { color: var(--pink); }
+        .s9 .card, .s10 .card { border-color: var(--pink); }
+
+        .pg-tag { position: absolute; bottom: 20px; font-size: 10px; font-weight: bold; opacity: 0.3; letter-spacing: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="mega-dynamic-app"></div>
+
+<script>
+    const team = [
+        // یەکەم ١٤ کەس (پەیجی ١، ٣، ٥، ٧، ٩)
+        {n: "James Haido", r: "Advisor", i: "uod 1.png"},
+        {n: "Youkhana Zayia", r: "Supervisor", i: "uod 1.png"},
+        {n: "Hoshyar Khalid", r: "Vice President", i: "Hoshyar Khalid.png"},
+        {n: "Radhwan Abdulhakeem", r: "President", i: "rdwan.PNG"},
+        {n: "Aya Jotyar", r: "Vice President", i: "Aya Jotya.PNG"},
+        {n: "Sandra Ashour", r: "Presenter", i: "Sandra Ashour.PNG"},
+        {n: "Zhehat Mahdi", r: "Researcher", i: "Zhehat.PNG"},
+        {n: "Bnyat Omar", r: "Treasurer", i: "Bnyat Omar.JPG"},
+        {n: "Aya baravan", r: "Treasurer", i: "Aya baravan.JPG"},
+        {n: "Frat Sarbast", r: "Treasurer", i: "Frat Sarbast.JPG"},
+        {n: "Fatma Adnan", r: "Presenter", i: "Fatma Adnan.JPG"},
+        {n: "Jamal Rasheed", r: "Presenter", i: "Jamal Rasheed.JPG"},
+        {n: "Sarwin Jamal", r: "Researcher", i: "Sarwin.jpg"},
+        {n: "Nadia Eesa", r: "Researcher", i: "Nadia.png"},
+        
+        // ١٦ کەسەکەی تر (پەیجی ٢، ٤، ٦، ٨، ١٠)
+        {n: "Dejeen Taher", r: "Researcher", i: "Dejeen taher.jpg"},
+        {n: "Dara Nawzad", r: "Researcher", i: "Dara.png"},
+        {n: "Birhat Waheed", r: "Researcher", i: "Birhat.png"},
+        {n: "Chiya Sagvan", r: "Researcher", i: "Chia.png"},
+        {n: "Lurjan Abdulkareem", r: "Graphic Designer", i: "Lurjan abdulkareem.jpg"},
+        {n: "Dlxosh Chiay", r: "Organizer", i: "Dlxosh.png"},
+        {n: "Rondik Dizhwar", r: "Graphic Designer", i: "Rondik dizhwar.png"},
+        {n: "Alaa Ghanim", r: "Organizer", i: "Alla.png"},
+        {n: "Younis Hussein", r: "Organizer", i: "yo.png"},
+        {n: "Sterin Hussein", r: "Organizer", i: "Sterin hussein.jpg"},
+        {n: "Aram Muhammed", r: "Videographer", i: "Aram muhammed.jpg"},
+        {n: "pawan ismail", r: "Videographer", i: "uod 1.png"},
+        {n: "Dalya Odesho", r: "Photographer", i: "Dalya.png"},
+        {n: "Ali Hikmat", r: "Photographer", i: "uod 1.png"},
+        {n: "daxaz ibrahim", r: "Social Media", i: "daxaz.jpg"},
+        {n: "zana rajab", r: "Graphic Designer", i: "zana.png"}
+    ];
+
+    function createCard(m) {
+        return `<div class="card"><img src="${m.i}" onerror="this.src='uod 1.png'"><div class="overlay"><span class="name">${m.n}</span><span class="role">${m.r}</span></div></div>`;
+    }
+
+    const app = document.getElementById('mega-dynamic-app');
+
+    for (let p = 1; p <= 10; p++) {
+        const sec = document.createElement('section');
+        sec.className = `s${p}`;
+        
+        let header = `
+            <div class="container">
+                <header class="header-premium">
+                    <img src="uod 1.png" alt="UoD">
+                    <h1>ACI BOARD 2026</h1>
+                    <img src="aci.png" alt="ACI">
+                </header>
+        `;
+
+        let body = "";
+        if (p % 2 !== 0) {
+            // پەیجی یەکەم (١٤ کەس)
+            body += `<div class="row" style="padding:0 60px">${createCard(team[0])}${createCard(team[1])}</div>`;
+            body += `<div class="row">${createCard(team[2])}${createCard(team[3])}${createCard(team[4])}${createCard(team[5])}</div>`;
+            body += `<div class="row">${createCard(team[6])}${createCard(team[7])}${createCard(team[8])}${createCard(team[9])}</div>`;
+            body += `<div class="row">${createCard(team[10])}${createCard(team[11])}${createCard(team[12])}${createCard(team[13])}</div>`;
+        } else {
+            // پەیجی دووەم (١٦ کەس)
+            body += `<div class="row">${createCard(team[14])}${createCard(team[15])}${createCard(team[16])}${createCard(team[17])}</div>`;
+            body += `<div class="row">${createCard(team[18])}${createCard(team[19])}${createCard(team[20])}${createCard(team[21])}</div>`;
+            body += `<div class="row">${createCard(team[22])}${createCard(team[23])}${createCard(team[24])}${createCard(team[25])}</div>`;
+            body += `<div class="row">${createCard(team[26])}${createCard(team[27])}${createCard(team[28])}${createCard(team[29])}</div>`;
+        }
+
+        sec.innerHTML = header + body + `</div><div class="pg-tag">0${p} / 10</div>`;
+        app.appendChild(sec);
+    }
+</script>
+
+</body>
+</html>
